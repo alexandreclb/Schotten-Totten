@@ -46,4 +46,15 @@ public abstract class Joueur {
 		}
 	}
 	
+	
+	//redefinition de equals pour verifier que 2 joueurs sont les memes
+	public boolean equals(Object o) {
+		if (o instanceof Joueur) {	
+			Joueur j = (Joueur)o;
+			return (this.getNom()==j.getNom());
+		} else {
+			return false;
+		}
+	}
+	
 }
