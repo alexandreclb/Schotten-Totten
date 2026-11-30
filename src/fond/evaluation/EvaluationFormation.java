@@ -32,6 +32,8 @@ public class EvaluationFormation {
 
 	}
 	
+	
+	
 	//tester si c'est une suite
 	private boolean estSuite(List<Carte> combinaison) {
 		//tester s'il y a bien 3 cartes
@@ -52,6 +54,8 @@ public class EvaluationFormation {
 		return false;
 	}
 	
+	
+	
 	//tester si c'est une couleur
 	private boolean estCouleur(List<Carte> combinaison) {
 		//tester s'il y a bien 3 cartes
@@ -70,6 +74,8 @@ public class EvaluationFormation {
 		} 
 		return false;
 	}
+	
+	
 	
 	
 	//tester si c'est un brelan
@@ -92,6 +98,8 @@ public class EvaluationFormation {
 	}
 	
 	
+	
+	
 	//on fait juste la somme des forces
 	//utilise si type = somme ou que les 2 formations sont les memes types
 	public int evaluerForce(List<Carte> combinaison) {
@@ -107,6 +115,9 @@ public class EvaluationFormation {
 		}
 		return forceCombi;
 	}
+	
+	
+	
 	
 	//retourne 1 si combiJ1 plus forte, 2 si combiJ2 plus forte, 0 si égalité
 	public int comparerFormation(List<Carte> combiJ1, List<Carte> combiJ2) {

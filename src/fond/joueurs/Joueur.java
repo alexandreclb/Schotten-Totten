@@ -38,6 +38,10 @@ public abstract class Joueur {
 		return this.main.jouerCarte(index);
 	}
 	
+	public abstract int choisirNumBorne();
+	public abstract int choisirNumCarte();
+	public abstract int choisirBorneARevendiquer();
+	
 	//mise en relation de piocher dans pioche et ajouterCarte dans main
 	public void piocherNouvelleCarte(Pioche pioche) {
 		Carte cartePiochee = pioche.piocher();
@@ -51,7 +55,7 @@ public abstract class Joueur {
 	public boolean equals(Object o) {
 		if (o instanceof Joueur) {	
 			Joueur j = (Joueur)o;
-			return (this.getNom()==j.getNom());
+			return (this.nom != null && this.nom.equals(j.getNom()));
 		} else {
 			return false;
 		}

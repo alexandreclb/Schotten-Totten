@@ -8,4 +8,6 @@ public class JoueurReel extends Joueur {
 		super(nom, pioche);
 	}
 	
+	
+	
 }

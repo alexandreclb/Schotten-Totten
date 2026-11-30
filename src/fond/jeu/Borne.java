@@ -19,6 +19,7 @@ public class Borne {
 	//libre ou pas
 	private boolean revendiquee;
 	private Joueur proprietaire;
+	private Joueur premierComplet;
 	
 	//associer les 2 joueurs de la partie à cette borne
 	private Joueur joueur1;
@@ -47,6 +48,10 @@ public class Borne {
     public Joueur getProprietaire() {
         return proprietaire;
     }
+    
+    public Joueur getPremierComplet() {
+        return premierComplet;
+    }
 
     public List<Carte> getCoteJ1() {
         return coteJ1;
@@ -74,10 +79,20 @@ public class Borne {
     //joueur pose une carte de son cote de la borne
     public void ajouterCarte(Carte carte, Joueur joueur) {
     	if (peutAjouterCarte(joueur)) {
+    		//on rajoute la carte du cote du joueur en cours
     		if (joueur.equals(joueur1)) {
     			coteJ1.add(carte);
+    			
+        		//si on atteint la 3e carte en premier on maj premierComplet (cas ou il y a une egalite totale sur borne)
+        		if (premierComplet == null && coteJ1.size()==3) {
+        			premierComplet = joueur;
+        		}
+        			
     		} else if (joueur.equals(joueur2)) {
     			coteJ2.add(carte);
+        		if (premierComplet == null && coteJ2.size()==3) {
+        			premierComplet = joueur;
+        		}
     		}
     	}
     }
@@ -93,18 +108,17 @@ public class Borne {
 		this.proprietaire=gagnant;
 	}
 	
-	public void afficherBorne() {
-		System.out.println("Borne n°"+numBorne);
-		System.out.println("Cote Joueur 1 : ");
-		for (int i=0;i<this.coteJ1.size();i++) {
-			System.out.println(this.coteJ1.get(i));
-			
-		}
-		System.out.println("Cote Joueur 2 : ");
-		for (int i=0;i<this.coteJ2.size();i++) {
-			System.out.println(this.coteJ2.get(i));
-			
-		}
+
+	public String toString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("Borne n°").append(numBorne);
+		sb.append("Revendiquée : ").append(revendiquee);
+		if (revendiquee && proprietaire != null) {
+	        sb.append("Propriétaire : ").append(proprietaire.getNom());
+	    }
+		sb.append("\nCôté Joueur 1 : ").append(this.coteJ1).append("\n");
+	    sb.append("Côté Joueur 2 : ").append(this.coteJ2).append("\n");
+	    return sb.toString();
 	}
 	
 }

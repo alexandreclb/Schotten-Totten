@@ -31,7 +31,7 @@ public class Main extends PaquetDeCartes {
 		for (int i=0; i< this.cartes.size();i++) {
 			
 			//afficher l'indice pour chaque carte (utile pour choisir laquelle jouer)
-			System.out.println("( "+i+ " : "+ this.cartes.get(i));
+			System.out.println("( "+i+ " : "+ this.cartes.get(i)+")");
 		}
 	}
 	
