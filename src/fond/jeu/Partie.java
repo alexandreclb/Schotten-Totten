@@ -63,6 +63,7 @@ public class Partie {
 
 	}
 	
+	//utilise a chaque fois qu'un nouveau tour est lancé
 	public void lancerTour() {
 		while ( !partieTerminee) {
 			System.out.println(this.plateau);
@@ -82,14 +83,16 @@ public class Partie {
 		}
 	}
 	
+	//joueur pose une carte sur une borne
 	private void phasePoseCarte() {
 		boolean coupValide = false;
 		
 		while (!coupValide) {
 			int numB = this.joueurCourant.choisirNumBorne();
 			int numC = this.joueurCourant.choisirNumCarte();
-			Borne b = this.plateau.getBorne(numB);
+			Borne b = this.plateau.getBorne(numB);//recup borne demandée
 			
+			//verifie qu'on peut poser une carte avant de la poser
 			if (b != null && !b.estRevendiquee() && b.peutAjouterCarte(joueurCourant)) {
 				Carte c = joueurCourant.jouerCarte(numC);
 				if (c != null) {
@@ -103,6 +106,7 @@ public class Partie {
 		}
 	}
 	
+	//joueur choisit ou non de revendiquer
 	private void phaseRevendication() {
 		
 		//dm le num de la borne (0 implique qu'on ne veut pas revendiquer
@@ -142,6 +146,7 @@ public class Partie {
 		this.joueurCourant.piocherNouvelleCarte(this.pioche);
 	}
 	
+	//alternance entre les joueurs à chaque tour
 	private void changerJoueur() {
 		this.joueurCourant = (this.joueurCourant == this.joueur1) ? this.joueur2 : this.joueur1;
 	}

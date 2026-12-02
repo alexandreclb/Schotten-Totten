@@ -108,11 +108,11 @@ public class Borne {
 		this.proprietaire=gagnant;
 	}
 	
-
+	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("Borne n°").append(numBorne);
-		sb.append("Revendiquée : ").append(revendiquee);
+		sb.append(" Revendiquée : ").append(revendiquee);
 		if (revendiquee && proprietaire != null) {
 	        sb.append("Propriétaire : ").append(proprietaire.getNom());
 	    }
