@@ -14,6 +14,8 @@ public class Main extends PaquetDeCartes {
 		creeMain(pioche);
 	}
 	
+
+	
 	//on pioche les premieres cartes de la main
 	public void creeMain(Pioche pioche) {
 		for (int i=0;i<TMAX_CLAN;i++) {

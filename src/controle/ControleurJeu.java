@@ -1,14 +1,56 @@
 package controle;
 
-
-
-import fond.cartes.Pioche;
-import fond.cartes.Main;
-import fond.cartes.Carte;
+import java.util.Scanner;
+import fond.joueurs.*;
+import fond.jeu.Partie;
 
 public class ControleurJeu {
 	public static void main(String[] args) {
-        System.out.println("=== 1. TEST DE LA PIOCHE ===");
+		
+		Scanner scanner = new Scanner(System.in);
+		
+		//1 : recup instance unique de partie
+		Partie partie = Partie.getInstance();
+		
+		//2 : creer les joueurs en leur passant la pioche
+		System.out.println("Nom du Joueur 1 : ");
+		String nom1 = scanner.nextLine();
+		Joueur j1 = new JoueurReel(nom1, partie.getPioche());
+		
+		System.out.print("Jouer contre une IA (1) ou un Humain (2) ? ");
+        int choix = scanner.nextInt();
+        scanner.nextLine(); // vider le retour à la ligne
+
+        Joueur j2;
+        if (choix == 1) {
+            j2 = new JoueurVirtuel("Ordinateur", partie.getPioche());
+        } else {
+            System.out.print("Nom du Joueur 2 : ");
+            String nom2 = scanner.nextLine();
+            j2 = new JoueurReel(nom2, partie.getPioche());
+        }
+
+        // 3. Initialiser et lancer la partie
+        partie.initialiserPartie(j1, j2);
+        partie.lancerTour();
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+        /*System.out.println("=== 1. TEST DE LA PIOCHE ===");
         // On crée la pioche (cela doit initialiser les 54 cartes clan et les mélanger)
         Pioche maPioche = new Pioche();
         System.out.println("Nombre de cartes initiales dans la pioche : " + maPioche.getNombreCarte());
@@ -36,6 +78,8 @@ public class ControleurJeu {
         System.out.println("Carte jouée : " + carteJouee);
         
         System.out.println("\nMain après avoir joué une carte :");
-        maMain.afficherMain();
+        maMain.afficherMain();*/
+		
+		
     }
 }

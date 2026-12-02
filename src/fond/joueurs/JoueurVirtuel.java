@@ -9,4 +9,19 @@ public class JoueurVirtuel extends Joueur {
 	public JoueurVirtuel(String nom, Pioche pioche) {
 		super(nom, pioche);
 	}
+	
+	@Override
+	public int choisirNumBorne() {
+		
+	}
+
+	@Override
+	public int choisirNumCarte() {
+		
+	}
+
+	@Override
+	public int choisirBorneARevendiquer() {
+		
+	}
 }
