@@ -84,7 +84,7 @@ public class Plateau {
 	//affichage
 	public String toString() {
 	    StringBuilder sb = new StringBuilder();
-	    sb.append("Etat du Plateau :");
+	    sb.append("Etat du Plateau :\n");
 	    for (Borne b : bornes) {
 	        sb.append(b.toString()).append("\n");
 	    }

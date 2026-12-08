@@ -1,8 +1,7 @@
 package fond.joueurs;
 
-import fond.cartes.Main;
-import fond.cartes.Pioche;
-import fond.cartes.Carte;
+
+import fond.cartes.*;
 
 //on rend la classe abstraite pour qu'il ne soit pas possible d'instancier 
 //un joueur qui ne soit ni reel ni virtuel
@@ -10,13 +9,17 @@ public abstract class Joueur {
 	
 	protected String nom;
 	protected Main main;
+	protected int nbTactiquesJouees;
 	
 	
 	//constructeur
-	public Joueur(String nom, Pioche pioche) {
+	public Joueur(String nom, Pioche pioche, boolean modeTactique) {
 		this.nom=nom;
-		this.main=new Main(pioche);
+		this.main=new Main(pioche, modeTactique);
+		this.nbTactiquesJouees=0;
 	}
+	
+
 	
 	//getters
 	public String getNom() {
@@ -25,6 +28,18 @@ public abstract class Joueur {
 	
 	public Main getMainJoueur() {
 		return main;
+	}
+	
+	public Carte getCarte(int indice) {
+		return this.main.getCarte(indice);
+	}
+	
+	public int getNbTactiquesJouees() {
+		return this.nbTactiquesJouees;
+	}
+	
+	public void incrementerNbTactiquesJouees() {
+		this.nbTactiquesJouees++;
 	}
 	
 	//pouvoir afficher les ifos utiles de chaque joueur
@@ -38,9 +53,13 @@ public abstract class Joueur {
 		return this.main.jouerCarte(index);
 	}
 	
+	public abstract int choisirPioche();
 	public abstract int choisirNumBorne();
 	public abstract int choisirNumCarte();
 	public abstract int choisirBorneARevendiquer();
+	public abstract Couleur choisirCouleurTactique();
+	public abstract int choisirForceTactique(int min, int max);
+	
 	
 	//mise en relation de piocher dans pioche et ajouterCarte dans main
 	public void piocherNouvelleCarte(Pioche pioche) {

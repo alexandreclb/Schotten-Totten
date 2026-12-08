@@ -8,17 +8,27 @@ public class Main extends PaquetDeCartes {
 	//6 pour mode normal, 7 pour mode tactique
 	private static final int TMAX_CLAN = 6;
 	private static final int TMAX_TACT = 7;
+
 	
-	public Main(Pioche pioche) {
+	public Main(Pioche pioche, boolean modeTactique) {
 		super();
-		creeMain(pioche);
+		creeMain(pioche, modeTactique);
+	}
+	
+	//recup la carte demandee par le joueur, sert not pour nbe de cartes tactiques
+	public Carte getCarte(int indice) {
+		if (indice >= 0 && indice < this.cartes.size()) {
+			return this.cartes.get(indice);
+		}
+		return null;
 	}
 	
 
 	
 	//on pioche les premieres cartes de la main
-	public void creeMain(Pioche pioche) {
-		for (int i=0;i<TMAX_CLAN;i++) {
+	public void creeMain(Pioche pioche, boolean modeTactique) {
+		int tailleMax = modeTactique ? TMAX_TACT : TMAX_CLAN;
+		for (int i=0;i<tailleMax;i++) {
 			Carte cartePiochee = pioche.piocher(); //methode de la classe pioche
 			
 			if (cartePiochee != null) {
@@ -53,12 +63,18 @@ public class Main extends PaquetDeCartes {
 	//trier la main pour avoir une bonne organisation
 	public void trierMain() {
 		Collections.sort(this.cartes, (c1,c2) -> {
-			//important de convertir les objet de type carte en carteclan
-			CarteClan clan1 = (CarteClan) c1;
-			CarteClan clan2 = (CarteClan) c2;
-			
-			//utilise la methode compareTo dans carte clan pour sort.
-			return clan1.compareTo(clan2);
+			if (c1 instanceof CarteClan && c2 instanceof CarteClan) {//si 2 clan, tri par couleur puis chiffre
+				return ((CarteClan) c1).compareTo((CarteClan) c2);
+				
+			} else if (c1 instanceof CarteTactique && c2 instanceof CarteTactique) {//si 2 tactique, par nom
+				return c1.getNom().compareTo(c2.getNom());
+				
+			} else if (c1 instanceof CarteClan) {
+				return -1; // Clan avant Tactique
+				
+			} else {
+				return 1;  // Tactique après Clan
+			}
 		});
 	}
 }

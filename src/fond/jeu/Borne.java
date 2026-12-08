@@ -25,6 +25,10 @@ public class Borne {
 	private Joueur joueur1;
     private Joueur joueur2;
 
+    //modificateurs tactiques 
+    private boolean colinMaillard = false;
+    private boolean combatDeBoue = false;
+    
 	//constructeur
     public Borne(int numBorne, Joueur joueur1, Joueur joueur2) {
         this.numBorne = numBorne;
@@ -61,6 +65,28 @@ public class Borne {
         return coteJ2;
     }
     
+    //gestion des modif tactiques
+    public boolean isColinMaillard() {
+    	return this.colinMaillard;
+    }
+
+    public void activerColinMaillard() {
+    	this.colinMaillard = true;
+    }
+
+    public boolean isCombatDeBoue() {
+    	return this.combatDeBoue;
+    }
+
+    public void activerCombatDeBoue() {
+    	this.combatDeBoue = true;
+    }
+    
+    //permet de savoir le nombres de cartes qu'il est possible de poser sur une borne selon combat de boue
+    public int getNbCartesRequises() {
+    	return this.combatDeBoue ? 4 : 3;
+    }
+    
     public boolean peutAjouterCarte(Joueur joueur) {
     	//si borne deja revendiquee, pas possible
     	if (revendiquee==true) {
@@ -69,9 +95,9 @@ public class Borne {
     	
     	//on verifie qui est le joueur et si son cote est deja rempli
     	if (joueur.equals(joueur1)) {
-    		return coteJ1.size()<3;
+    		return coteJ1.size()<getNbCartesRequises();
     	} else if (joueur.equals(joueur2)) {
-    		return coteJ2.size()<3;
+    		return coteJ2.size()<getNbCartesRequises();
     	}
     	return false;
     }
@@ -99,7 +125,7 @@ public class Borne {
 	
 	//sert pour savoir si la borne est revendicable selon le nombre de cartes posees
 	public boolean borneComplete() {
-		return coteJ1.size()==3 && coteJ2.size()==3;
+		return coteJ1.size()==getNbCartesRequises() && coteJ2.size()==getNbCartesRequises();
 	}
 	
 	//attribue borne à un gagnant
@@ -116,8 +142,8 @@ public class Borne {
 		if (revendiquee && proprietaire != null) {
 	        sb.append("Propriétaire : ").append(proprietaire.getNom());
 	    }
-		sb.append("\nCôté Joueur 1 : ").append(this.coteJ1).append("\n");
-	    sb.append("Côté Joueur 2 : ").append(this.coteJ2).append("\n");
+		sb.append("\nCôté "+this.joueur1.getNom()+" : ").append(this.coteJ1).append("\n");
+	    sb.append("Côté "+this.joueur2.getNom()+" : ").append(this.coteJ2).append("\n");
 	    return sb.toString();
 	}
 	
