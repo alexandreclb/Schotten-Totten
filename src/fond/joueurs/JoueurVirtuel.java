@@ -4,11 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import fond.cartes.Pioche;
-import fond.cartes.Couleur;
-import fond.jeu.Borne;
-import fond.jeu.Partie;
-import fond.jeu.Plateau;
+import fond.cartes.*;
+import fond.jeu.*;
 
 
 public class JoueurVirtuel extends Joueur {
@@ -51,9 +48,28 @@ public class JoueurVirtuel extends Joueur {
 
 	@Override
 	public int choisirNumCarte() {
-		// renvoie un indice aleatoire parmi le nombre de cartes de la main
-		int nbCartes = this.main.getNombreCarte();
-		return random.nextInt(nbCartes);
+		//verif si main pas deja vide
+		int tailleMain = this.main.getNombreCarte();
+		if (tailleMain <= 0) return 0;
+
+		Partie partie = Partie.getInstance();
+		// le bot peut jouer une carte tactique seulement si elle n'a pas déjà d'avance
+		boolean tactiqueAutorisee = partie.peutJouerCarteTactique(this);
+
+		// On construit la liste des indices autorisés
+		List<Integer> indicesValides = new ArrayList<>();
+		for (int i = 0; i < tailleMain; i++) {
+			Carte c = this.main.getCarte(i);
+			if (!(c instanceof CarteTactique) || tactiqueAutorisee) {
+				indicesValides.add(i);
+			}
+		}
+
+		// Si l'IA a au moins une carte autorisée, elle pioche dedans ; sinon elle renvoie un indice par défaut
+		if (!indicesValides.isEmpty()) {
+			return indicesValides.get(random.nextInt(indicesValides.size()));
+		}
+		return random.nextInt(tailleMain);
 	}
 
 	@Override
@@ -77,10 +93,15 @@ public class JoueurVirtuel extends Joueur {
 	}
 	
 	public int choisirForceTactique(int min, int max) {
-		return random.nextInt(min, max);
+		return random.nextInt(min, max+1);
 	}
 	
 	public Couleur choisirCouleurTactique() {
 		return Couleur.values()[random.nextInt(6)];
+	}
+
+	@Override
+	public int choisirActionStratege() {
+		return random.nextBoolean() ? 1 : 2;
 	}
 }

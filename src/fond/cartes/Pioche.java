@@ -56,4 +56,9 @@ public class Pioche extends PaquetDeCartes {
 		}
 		return null;
 	}
+	
+	//pour chasseur de tete
+	public void remettreSousPioche(Carte c) {
+		this.ajouterCarte(c);
+	}
 }

@@ -74,4 +74,14 @@ public class JoueurReel extends Joueur {
 		return force;
 	}
 
+	@Override
+	public int choisirActionStratege() {
+		System.out.print("Stratège — Voulez-vous déplacer la carte (1) ou la défausser (2) ? ");
+		int choix = lireEntier();
+		while (choix != 1 && choix != 2) {
+			System.out.print("Choix invalide (1 : Déplacer, 2 : Défausser) : ");
+			choix = lireEntier();
+		}
+		return choix;
+	}
 }

@@ -65,6 +65,15 @@ public class Borne {
         return coteJ2;
     }
     
+    public List<Carte> getCoteJoueur(Joueur joueur) {
+    	if (joueur.equals(joueur1)) {
+    		return this.coteJ1;
+    	} else if (joueur.equals(joueur2)) {
+    		return this.coteJ2;
+    	}
+    	return null;
+    }
+    
     //gestion des modif tactiques
     public boolean isColinMaillard() {
     	return this.colinMaillard;
@@ -80,6 +89,7 @@ public class Borne {
 
     public void activerCombatDeBoue() {
     	this.combatDeBoue = true;
+    	this.premierComplet = null; //la borne necessite mtn 4 cartes, on n'est plus complet à 3
     }
     
     //permet de savoir le nombres de cartes qu'il est possible de poser sur une borne selon combat de boue
@@ -110,19 +120,45 @@ public class Borne {
     			coteJ1.add(carte);
     			
         		//si on atteint la 3e carte en premier on maj premierComplet (cas ou il y a une egalite totale sur borne)
-        		if (premierComplet == null && coteJ1.size()==3) {
+        		if (premierComplet == null && coteJ1.size()==getNbCartesRequises()) {
         			premierComplet = joueur;
         		}
         			
     		} else if (joueur.equals(joueur2)) {
     			coteJ2.add(carte);
-        		if (premierComplet == null && coteJ2.size()==3) {
+        		if (premierComplet == null && coteJ2.size()==getNbCartesRequises()) {
         			premierComplet = joueur;
         		}
     		}
     	}
     }
 	
+    //sert pour les ruses
+    public Carte retirerCarte(Joueur joueur, int indiceCarte) {
+    	if (this.revendiquee) {
+    		return null;
+    	}
+    	
+    	List<Carte> cote; 
+    	
+    	if (joueur == this.joueur1) {
+    		cote = getCoteJ1();
+    	} else  {
+    		cote = getCoteJ2();
+    	}
+    	
+    	if (cote != null && indiceCarte >= 0 && indiceCarte < cote.size()) {
+    		Carte retiree = cote.remove(indiceCarte);
+    		// Si un côté repasse sous le nombre de cartes requis, il n'est plus le premier complet
+    		if (cote.size() < getNbCartesRequises()) {
+    			this.premierComplet = null;
+    		}
+    		return retiree;
+    	}
+    	return null;
+    }
+    
+    
 	//sert pour savoir si la borne est revendicable selon le nombre de cartes posees
 	public boolean borneComplete() {
 		return coteJ1.size()==getNbCartesRequises() && coteJ2.size()==getNbCartesRequises();
@@ -142,6 +178,12 @@ public class Borne {
 		if (revendiquee && proprietaire != null) {
 	        sb.append("Propriétaire : ").append(proprietaire.getNom());
 	    }
+		if (this.combatDeBoue) {
+			sb.append("{Combat de boue (4 cartes)}");
+		}
+		if (this.colinMaillard) {
+			sb.append("{Colin-Maillard (somme uniquement)}");
+		}
 		sb.append("\nCôté "+this.joueur1.getNom()+" : ").append(this.coteJ1).append("\n");
 	    sb.append("Côté "+this.joueur2.getNom()+" : ").append(this.coteJ2).append("\n");
 	    return sb.toString();

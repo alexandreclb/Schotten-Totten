@@ -3,6 +3,7 @@ package fond.jeu;
 import fond.joueurs.*;
 import fond.cartes.*;
 import fond.evaluation.*;
+import java.util.List;
 
 public class Partie {
 
@@ -16,6 +17,7 @@ public class Partie {
 
 	private Plateau plateau;
 	private Pioche pioche;
+	private Defausse defausse;
 	private EvaluationFormation evaluateur;
 
 	private Pioche piocheTactique;
@@ -26,6 +28,7 @@ public class Partie {
 	// constructeur sans parametre car singletons
 	private Partie() {
 		this.pioche = new Pioche(false);
+		this.defausse = new Defausse();
 		this.piocheTactique = new Pioche(true);
 		this.evaluateur = new EvaluationFormation();
 		this.partieTerminee = false;
@@ -40,6 +43,10 @@ public class Partie {
 
 	public Pioche getPioche() {
 		return this.pioche;
+	}
+	
+	public Defausse getDefausse() {
+		return this.defausse;
 	}
 
 	public Pioche getPiocheTactique() {
@@ -103,79 +110,91 @@ public class Partie {
 	private void phasePoseCarte() {
 		boolean coupValide = false;
 
+		//recommencer tant que coup non valide
 		while (!coupValide) {
-			int numB = this.joueurCourant.choisirNumBorne();
+			
+			//dm la carte a jouer
 			int numC = this.joueurCourant.choisirNumCarte();
-			Borne b = this.plateau.getBorne(numB);// recup borne demandée
 			Carte carteChoisie = this.joueurCourant.getCarte(numC);
 
-			// verifier la limite d'ecart si c'est une carte tactique
+			//prb si mauvaise saisie pour la carte
+			if (carteChoisie == null) {
+				System.out.println("Carte invalide, veuillez recommencer.");
+				continue;
+			}
+
+			// 1 Vérifier la limite d'écart si c'est une carte tactique (+1 max)
 			if (carteChoisie instanceof CarteTactique && !peutJouerCarteTactique(this.joueurCourant)) {
 				System.out.println("Vous avez déjà joué une carte tactique de plus que votre adversaire.");
 				continue;
 			}
 
-			// verifie qu'on peut poser une carte avant de la poser
-			if (carteChoisie != null && b != null && !b.estRevendiquee() && b.peutAjouterCarte(joueurCourant)) {
-				Carte c = joueurCourant.jouerCarte(numC);
-				if (c != null) {
-					b.ajouterCarte(c, joueurCourant);
-
-					// traiter le cas d'une carte tactique
-					if (c instanceof CarteTactique) {
-						CarteTactique ct = (CarteTactique) c;
-
-						// si c'est une troupe elite on a besoin de recup la force et coul choisie par
-						// joueur
-						if (ct.estTroupeElite()) {
-							Couleur coul = this.joueurCourant.choisirCouleurTactique();
-							int force;
-							if (ct.getType() == TypeTactique.ESPION) {
-								force = 7; // Force imposée par les règles
-							} else if (ct.getType() == TypeTactique.PORTE_BOUCLIER) {
-								force = this.joueurCourant.choisirForceTactique(1, 3);
-							} else {
-								force = this.joueurCourant.choisirForceTactique(1, 9); // JOKER
-							}
-							ct.definirValeurs(coul, force);
-
-						}
-
-						// traiter le cas d'un mode combat
-						if (ct.estModeCombat()) {
-							if (ct.getType() == TypeTactique.COLIN_MAILLARD) {
-								b.activerColinMaillard();
-							} else if (ct.getType() == TypeTactique.COMBAT_DE_BOUE) {
-								b.activerCombatDeBoue();
-							}
-						}
-
-						if (ct.estRuse()) {
-							if (ct.getType()==TypeTactique.CHASSEUR_DE_TETES) {
-								
-							} else if (ct.getType()==TypeTactique.STRATEGE) {
-								
-							} else if (ct.getType()==TypeTactique.BANSHEE) {
-								
-							} else if (ct.getType()==TypeTactique.TRAITRE) {
-								
-							}
-						}
-						this.joueurCourant.incrementerNbTactiquesJouees();
-						coupValide = true;
-						
-					}
-				}
+			// 2 Cas d'une RUSE (pas de pose sur une borne)
+			if (carteChoisie instanceof CarteTactique && ((CarteTactique) carteChoisie).estRuse()) {
+				CarteTactique ruse = (CarteTactique) this.joueurCourant.jouerCarte(numC);
+				executerRuse(ruse); // Méthode dédiée qu'on remplira à l'Étape 5
+				this.joueurCourant.incrementerNbTactiquesJouees();
+				coupValide = true;
+				continue;
 			}
-			if (!coupValide) {
-				System.out.println("Coup invalide, veuillez recommencer.");
+
+			// 3 pour toutes les autres cartes (Clan, Troupe d'Élite, Mode de Combat), il faut une borne
+			int numB = this.joueurCourant.choisirNumBorne();
+			Borne b = this.plateau.getBorne(numB);
+
+			if (b == null || b.estRevendiquee()) {
+				System.out.println("Borne invalide ou déjà revendiquée.");
+				continue;
+			}
+
+			// 3a Cas d'un MODE DE COMBAT (s'applique à la borne, ne va pas dans coteJ1/coteJ2)
+			if (carteChoisie instanceof CarteTactique && ((CarteTactique) carteChoisie).estModeCombat()) {
+				CarteTactique mc = (CarteTactique) this.joueurCourant.jouerCarte(numC);
+				//activer bonne modif de borne selon le type
+				if (mc.getType() == TypeTactique.COLIN_MAILLARD) {
+					b.activerColinMaillard();
+				} else if (mc.getType() == TypeTactique.COMBAT_DE_BOUE) {
+					b.activerCombatDeBoue();
+				}
+				this.joueurCourant.incrementerNbTactiquesJouees();
+				coupValide = true;
+				continue;
+			}
+
+			// 3b. Cas d'une CARTE CLAN ou TROUPE D'ÉLITE (va dans coteJ1 ou coteJ2)
+			if (b.peutAjouterCarte(this.joueurCourant)) {
+				Carte c = this.joueurCourant.jouerCarte(numC);
+				
+				//si c'est une troupe d'elite
+				if (c instanceof CarteTactique) {
+					CarteTactique ct = (CarteTactique) c;
+					Couleur coul = this.joueurCourant.choisirCouleurTactique();
+					int force;
+					
+					if (ct.getType() == TypeTactique.ESPION) {
+						force = 7;
+					} else if (ct.getType() == TypeTactique.PORTE_BOUCLIER) {
+						force = this.joueurCourant.choisirForceTactique(1, 3);
+					} else /*forcement joker*/{
+						force = this.joueurCourant.choisirForceTactique(1, 9);
+					}
+					
+					ct.definirValeurs(coul, force);
+					this.joueurCourant.incrementerNbTactiquesJouees();
+				}
+				//si c'est une carte clan
+				b.ajouterCarte(c, this.joueurCourant);
+				
+				coupValide = true;
+			} else {
+				System.out.println("Impossible d'ajouter une carte sur cette borne.");
 			}
 		}
 	}
 
 	// sert pour savoir si un joueur a joue trop de cartes tactiques par rapport a
 	// adversaire
-	private boolean peutJouerCarteTactique(Joueur joueur) {
+	public boolean peutJouerCarteTactique(Joueur joueur) {
 		Joueur adversaire = (joueur == this.joueur1) ? this.joueur2 : this.joueur1;
 		return joueur.getNbTactiquesJouees() <= adversaire.getNbTactiquesJouees();
 	}
@@ -262,4 +281,143 @@ public class Partie {
 		}
 	}
 
+	//gestion du type ruse
+	private void executerRuse(CarteTactique ruse) {
+		//recup le joueur adverse
+		Joueur adversaire = (this.joueurCourant == this.joueur1) ? this.joueur2 : this.joueur1;
+		
+		switch (ruse.getType()) {
+		case CHASSEUR_DE_TETES:
+			executerChasseurDeTete();
+			break;
+		case STRATEGE:
+			executerStratege();
+			break;
+		case BANSHEE:
+			executerBanshee(adversaire);
+			break;
+		case TRAITRE:
+			executerTraitre(adversaire);
+			break;
+		default:
+			break;
+	}
+
+	// La carte Ruse utilisée va toujours dans la défausse
+	this.defausse.ajouterCarte(ruse);
+	}
+
+	//pioche 3 cartes puis en jette 2
+	private void executerChasseurDeTete() {
+		for (int i = 0; i < 3; i++) {
+			phasePioche();
+		}
+		for (int i = 0; i < 2; i++) {
+			this.joueurCourant.afficherInfoJoueur();
+			System.out.println("Choisissez une carte de votre main à remettre sous la pioche (" + (i + 1) + "/2) :");
+			Carte c = null;
+			while (c == null) {
+				int idx = this.joueurCourant.choisirNumCarte();
+				//ici on ne joue pas vrm la carte c'est juste pour la retirer de la main (seule methode utilisant l'indice
+				c = this.joueurCourant.jouerCarte(idx);
+			}
+			if (c instanceof CarteTactique) {
+				this.piocheTactique.remettreSousPioche(c);
+			} else {
+				this.pioche.remettreSousPioche(c);
+			}
+		}
+	}
+
+	//deplace ou defausse une carte sur une borne non revendiquee
+	private void executerStratege() {
+		//choisir la borne de laquelle enlever la carte
+		System.out.println("STRATÈGE : Choisissez une de vos bornes non revendiquées :");
+		Borne b1 = this.plateau.getBorne(this.joueurCourant.choisirNumBorne());
+		if (b1 == null || b1.estRevendiquee() || b1.getCoteJoueur(this.joueurCourant).isEmpty()) {
+			System.out.println("Aucune carte deplacable sur cette borne.");
+			return;
+		}
+		
+		//choisir la carte sur cette borne
+		System.out.println("Cartes sur cette borne : " + b1.getCoteJoueur(this.joueurCourant));
+		int idxCarte = this.joueurCourant.choisirNumCarte();
+		Carte c = b1.retirerCarte(this.joueurCourant, idxCarte);
+		if (c == null) {
+			System.out.println("Indice de carte invalide.");
+			return;
+		}
+		
+		//selon le choix du joueur (1 = poser sur borne, 2=defausser) realiser action
+		int action = this.joueurCourant.choisirActionStratege();
+		if (action == 1) {
+			System.out.println("Choisissez la borne sur laquelle poser :");
+			Borne b2 = this.plateau.getBorne(this.joueurCourant.choisirNumBorne());
+			if (b2 != null && !b2.estRevendiquee() && b2.peutAjouterCarte(this.joueurCourant)) {
+				b2.ajouterCarte(c, this.joueurCourant);
+				return;
+			}
+			System.out.println("Destination invalide, la carte est envoyée en défausse.");
+		}
+		this.defausse.ajouterCarte(c);
+		
+	}
+
+	//defausse une carte sur borne adverse
+	private void executerBanshee(Joueur adversaire) {
+		System.out.println("BANSHEE : Choisissez une borne non revendiquée :");
+		Borne b = this.plateau.getBorne(this.joueurCourant.choisirNumBorne());
+		if (b == null || b.estRevendiquee() || b.getCoteJoueur(adversaire).isEmpty()) {
+			System.out.println("Aucune carte adverse à retirer sur cette borne.");
+			return;
+		}
+
+		System.out.println("Cartes adverses sur cette borne : " + b.getCoteJoueur(adversaire));
+		int idxCarte = this.joueurCourant.choisirNumCarte();
+		Carte c = b.retirerCarte(adversaire, idxCarte);
+		if (c != null) {
+			this.defausse.ajouterCarte(c);
+			System.out.println("Carte défaussée : " + c);
+		} else {
+			System.out.println("Indice de carte invalide.");
+		}
+	}
+	
+	//vole carte clan adverse et pose de son cote
+	private void executerTraitre(Joueur adversaire) {
+		
+		//choisir la borne adverse
+		System.out.println("TRAÎTRE : Choisissez une borne non revendiquée :");
+		Borne source = this.plateau.getBorne(this.joueurCourant.choisirNumBorne());
+		List<Carte> coteAdv = (source != null) ? source.getCoteJoueur(adversaire) : null;
+		if (source == null || source.estRevendiquee() || coteAdv == null || coteAdv.isEmpty()) {
+			System.out.println("Aucune carte adverse disponible sur cette borne.");
+			return;
+		}
+
+		//choisir la carte sur cette borne
+		System.out.println("Cartes adverses sur cette borne : " + coteAdv);
+		int idxCarte = this.joueurCourant.choisirNumCarte();
+		if (idxCarte < 0 || idxCarte >= coteAdv.size()) {
+			System.out.println("Indice de carte invalide.");
+			return;
+		}
+
+		//traitre ne peut voler qu'une carte clan
+		if (!(coteAdv.get(idxCarte) instanceof CarteClan)) {
+			System.out.println("Traître ne peut voler qu'une carte Clan !");
+			return;
+		}
+
+		//poser la carte 
+		System.out.println("Choisissez la borne où poser la carte volée :");
+		Borne dest = this.plateau.getBorne(this.joueurCourant.choisirNumBorne());
+		if (dest != null && !dest.estRevendiquee() && dest.peutAjouterCarte(this.joueurCourant)) {
+			Carte volee = source.retirerCarte(adversaire, idxCarte);
+			dest.ajouterCarte(volee, this.joueurCourant);
+			System.out.println("Carte volée et posée : " + volee);
+		} else {
+			System.out.println("Borne de destination invalide.");
+		}
+	}
 }

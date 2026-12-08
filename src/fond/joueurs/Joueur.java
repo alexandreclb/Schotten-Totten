@@ -53,13 +53,6 @@ public abstract class Joueur {
 		return this.main.jouerCarte(index);
 	}
 	
-	public abstract int choisirPioche();
-	public abstract int choisirNumBorne();
-	public abstract int choisirNumCarte();
-	public abstract int choisirBorneARevendiquer();
-	public abstract Couleur choisirCouleurTactique();
-	public abstract int choisirForceTactique(int min, int max);
-	
 	
 	//mise en relation de piocher dans pioche et ajouterCarte dans main
 	public void piocherNouvelleCarte(Pioche pioche) {
@@ -68,6 +61,14 @@ public abstract class Joueur {
 			this.main.ajouterCarte(cartePiochee);
 		}
 	}
+	
+	public abstract int choisirPioche();
+	public abstract int choisirNumBorne();
+	public abstract int choisirNumCarte();
+	public abstract int choisirBorneARevendiquer();
+	public abstract Couleur choisirCouleurTactique();
+	public abstract int choisirForceTactique(int min, int max);
+	public abstract int choisirActionStratege();
 	
 	
 	//redefinition de equals pour verifier que 2 joueurs sont les memes

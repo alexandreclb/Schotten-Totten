@@ -12,10 +12,19 @@ public class ControleurJeu {
 		//1 : recup instance unique de partie
 		Partie partie = Partie.getInstance();
 		
+		//2 : choix du mode
+		System.out.println("Choisir le mode de jeu :");
+		System.out.println("1. Mode Classique");
+		System.out.println("2. Mode Tactique");
+		int choixMode = scanner.nextInt();
+		scanner.nextLine();
+		boolean modeTactique = (choixMode == 2);
+		partie.setModeTactique(modeTactique);
+		
 		//2 : creer les joueurs en leur passant la pioche
 		System.out.println("Nom du Joueur 1 : ");
 		String nom1 = scanner.nextLine();
-		Joueur j1 = new JoueurReel(nom1, partie.getPioche());
+		Joueur j1 = new JoueurReel(nom1, partie.getPioche(), modeTactique);
 		
 		//dm si veut affronter bot ou vrai joueur
 		System.out.print("Jouer contre une IA (1) ou un Humain (2) ? ");
@@ -24,11 +33,11 @@ public class ControleurJeu {
 
         Joueur j2;
         if (choix == 1) {
-            j2 = new JoueurVirtuel("Ordinateur", partie.getPioche());
+            j2 = new JoueurVirtuel("Ordinateur", partie.getPioche(), modeTactique);
         } else {
             System.out.print("Nom du Joueur 2 : ");
             String nom2 = scanner.nextLine();
-            j2 = new JoueurReel(nom2, partie.getPioche());
+            j2 = new JoueurReel(nom2, partie.getPioche(), modeTactique);
         }
 
         //3 : Initialiser et lancer la partie
