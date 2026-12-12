@@ -1,107 +1,86 @@
 package fond.joueurs;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
-import fond.cartes.*;
-import fond.jeu.*;
-
+import fond.cartes.Couleur;
+import fond.cartes.Pioche;
+import fond.strategie.StrategieJeu;
+import fond.strategie.StrategieSimple;
 
 public class JoueurVirtuel extends Joueur {
 
-	//pour l'instant par soucis de simplicite, tous les choix de l'IA sont fait aleatoirement
-	private Random random;
+	//strategie utilisee par le joueur virtuel
+	private StrategieJeu strategie;
 
-	public JoueurVirtuel(String nom, Pioche pioche,  boolean modeTactique) {
+	public JoueurVirtuel(String nom, Pioche pioche, boolean modeTactique) {
 		super(nom, pioche, modeTactique);
-		this.random = new Random();
+
+		//par defaut le joueur virtuel utilise une strategie simple
+		this.strategie = new StrategieSimple();
+	}
+
+	public void setStrategie(StrategieJeu strategie) {
+		this.strategie = strategie;
 	}
 
 	@Override
 	public int choisirPioche() {
-	    return random.nextBoolean() ? 1 : 2;
+
+		//la strategie choisit entre la pioche clan et tactique
+		return this.strategie.choisirPioche();
 	}
-	
+
 	@Override
 	public int choisirNumBorne() {
-		
-		//recup instance de plateau pour avoir acces aux bornes
-		Plateau p = Partie.getInstance().getPlateau();
-		List<Integer> bornesDispo = new ArrayList<>();
 
-		// Récupère toutes les bornes (1 à 9) où l'IA a encore le droit de poser une
-		// carte
-		for (int i = 1; i <= 9; i++) {
-			Borne b = p.getBorne(i);
-			if (b != null && !b.estRevendiquee() && b.peutAjouterCarte(this)) {
-				bornesDispo.add(i);
-			}
-		}
+		//demande a la strategie de choisir une borne
+		int choix = this.strategie.choisirNumBorne(this);
 
-		// Choisit une borne valide au hasard
-		int choix = bornesDispo.get(random.nextInt(bornesDispo.size()));
-		System.out.println(this.nom + " pose une carte sur la borne n°" + choix);
+		System.out.println(this.nom + " choisit la borne n°" + choix);
+
 		return choix;
-
 	}
 
 	@Override
 	public int choisirNumCarte() {
-		//verif si main pas deja vide
-		int tailleMain = this.main.getNombreCarte();
-		if (tailleMain <= 0) return 0;
 
-		Partie partie = Partie.getInstance();
-		// le bot peut jouer une carte tactique seulement si elle n'a pas déjà d'avance
-		boolean tactiqueAutorisee = partie.peutJouerCarteTactique(this);
+		//demande a la strategie de choisir une carte dans la main
+		int choix = this.strategie.choisirNumCarte(this);
 
-		// On construit la liste des indices autorisés
-		List<Integer> indicesValides = new ArrayList<>();
-		for (int i = 0; i < tailleMain; i++) {
-			Carte c = this.main.getCarte(i);
-			if (!(c instanceof CarteTactique) || tactiqueAutorisee) {
-				indicesValides.add(i);
-			}
-		}
+		System.out.println(this.nom + " choisit la carte n°" + choix);
 
-		// Si l'IA a au moins une carte autorisée, elle pioche dedans ; sinon elle renvoie un indice par défaut
-		if (!indicesValides.isEmpty()) {
-			return indicesValides.get(random.nextInt(indicesValides.size()));
-		}
-		return random.nextInt(tailleMain);
+		return choix;
 	}
 
 	@Override
 	public int choisirBorneARevendiquer() {
 
+		//demande a la strategie si une borne peut etre revendiquee
+		int choix = this.strategie.choisirBorneARevendiquer(this);
 
-		Plateau p = Partie.getInstance().getPlateau();
-
-		// Parcourt les bornes et dès qu'une borne est complète et non revendiquée, l'IA
-		// tente de la prendre
-		for (int i = 1; i <= 9; i++) {
-			Borne b = p.getBorne(i);
-			if (b != null && !b.estRevendiquee() && b.borneComplete()) {
-				System.out.println(this.nom + " revendique la borne n°" + i);
-				return i;
-			}
+		if (choix != 0) {
+			System.out.println(this.nom + " revendique la borne n°" + choix);
 		}
 
-		// renvoie 0 pour passer si aucune borne revendicable
-		return 0;
+		return choix;
 	}
-	
-	public int choisirForceTactique(int min, int max) {
-		return random.nextInt(min, max+1);
-	}
-	
+
+	@Override
 	public Couleur choisirCouleurTactique() {
-		return Couleur.values()[random.nextInt(6)];
+
+		//la strategie choisit une couleur pour certaines cartes tactiques
+		return this.strategie.choisirCouleurTactique();
+	}
+
+	@Override
+	public int choisirForceTactique(int min, int max) {
+
+		//la strategie choisit une force dans les limites donnees
+		return this.strategie.choisirForceTactique(min, max);
 	}
 
 	@Override
 	public int choisirActionStratege() {
-		return random.nextBoolean() ? 1 : 2;
+
+		//la strategie choisit l'action de la carte stratege
+		return this.strategie.choisirActionStratege();
 	}
 }
